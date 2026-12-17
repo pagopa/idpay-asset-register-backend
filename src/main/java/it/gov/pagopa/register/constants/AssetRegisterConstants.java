@@ -107,24 +107,17 @@ public final class AssetRegisterConstants {
 
     public static final String SATELLITE_CODE = "DS";
     public static final String TERRESTRIAL_CODE = "DT";
-    public static final String TERRESTRIAL_VIA_CABLE_CODE = "DTC";
     public static final String TERRESTRIAL_AND_SATELLITE_CODE = "DTS";
-    public static final String TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE = "DTSC";
     public static final String SATELLITE =  "SATELLITE";
     public static final String TERRESTRIAL = "TERRESTRIAL";
-    public static final String TERRESTRIAL_VIA_CABLE = "TERRESTRIAL_VIA_CABLE";
     public static final String TERRESTRIAL_AND_SATELLITE = "TERRESTRIAL_AND_SATELLITE";
-    public static final String TERRESTRIAL_SATELLITE_AND_VIA_CABLE = "TERRESTRIAL_SATELLITE_AND_VIA_CABLE";
     public static final String SATELLITE_IT_S =  "Satellitare";
     public static final String TERRESTRIAL_IT_S = "Terrestre";
-    public static final String TERRESTRIAL_VIA_CABLE_IT_S = "Terrestre via Cavo";
     public static final String TERRESTRIAL_AND_SATELLITE_IT_S = "Terrestre e Satellitare";
-    public static final String TERRESTRIAL_SATELLITE_AND_VIA_CABLE_IT_S = "Terrestre, Satellitare e via Cavo";
     public static final String SATELLITE_IT_P =  "Satellitare";
     public static final String TERRESTRIAL_IT_P = "Terrestre";
-    public static final String TERRESTRIAL_VIA_CABLE_IT_P = "Terrestre_via_Cavo";
     public static final String TERRESTRIAL_AND_SATELLITE_IT_P = "Terrestre_e_Satellitare";
-    public static final String TERRESTRIAL_SATELLITE_AND_VIA_CABLE_IT_P = "Terrestre_Satellitare_e_via_Cavo";
+
 
     // -------- LABELS --------
     public static final class Labels {
@@ -144,9 +137,7 @@ public final class AssetRegisterConstants {
         /* BD */
         Map.entry(SATELLITE_CODE, SATELLITE_IT_S),
         Map.entry(TERRESTRIAL_CODE, TERRESTRIAL_IT_S),
-        Map.entry(TERRESTRIAL_VIA_CABLE_CODE, TERRESTRIAL_VIA_CABLE_IT_S),
-        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_S),
-        Map.entry(TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE, TERRESTRIAL_SATELLITE_AND_VIA_CABLE_IT_S)
+        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_S)
       );
 
       public static final Map<String, String> CATEGORIES_FOR_DTO = Map.ofEntries(
@@ -163,9 +154,7 @@ public final class AssetRegisterConstants {
         /* BD */
         Map.entry(SATELLITE_CODE, SATELLITE_IT_S),
         Map.entry(TERRESTRIAL_CODE, TERRESTRIAL_IT_S),
-        Map.entry(TERRESTRIAL_VIA_CABLE_CODE, TERRESTRIAL_VIA_CABLE_IT_S),
-        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_S),
-        Map.entry(TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE, TERRESTRIAL_SATELLITE_AND_VIA_CABLE_IT_S)
+        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_S)
       );
 
       public static final Map<String, String> CATEGORIES_FOR_CSV_CHECK = Map.ofEntries(
@@ -182,9 +171,7 @@ public final class AssetRegisterConstants {
         /* BD */
         Map.entry(SATELLITE_CODE, SATELLITE_CODE),
         Map.entry(TERRESTRIAL_CODE, TERRESTRIAL_CODE),
-        Map.entry(TERRESTRIAL_VIA_CABLE_CODE, TERRESTRIAL_VIA_CABLE_CODE),
-        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_CODE),
-        Map.entry(TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE, TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE)
+        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_CODE)
       );
 
       public static final Map<String, String> CATEGORIES_FOR_FILENAME = Map.ofEntries(
@@ -200,9 +187,7 @@ public final class AssetRegisterConstants {
         /* BD */
         Map.entry(SATELLITE_CODE, SATELLITE_IT_P),
         Map.entry(TERRESTRIAL_CODE, TERRESTRIAL_IT_P),
-        Map.entry(TERRESTRIAL_VIA_CABLE_CODE, TERRESTRIAL_VIA_CABLE_IT_P),
-        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_P),
-        Map.entry(TERRESTRIAL_SATELLITE_AND_VIA_CABLE_CODE, TERRESTRIAL_SATELLITE_AND_VIA_CABLE_IT_P)
+        Map.entry(TERRESTRIAL_AND_SATELLITE_CODE, TERRESTRIAL_AND_SATELLITE_IT_P)
       );
     }
   }
@@ -255,8 +240,8 @@ public final class AssetRegisterConstants {
     Map.entry(ErrorKey.ERROR_GTIN_EAN, "Il Codice GTIN/EAN è obbligatorio: sono ammessi solo lettere e numeri, massimo 14 caratteri"),
     Map.entry(ErrorKey.ERROR_BRAND, "Il campo Marca è obbligatorio, massimo 100 caratteri; sono ammessi anche accenti, spazi e simboli"),
     Map.entry(ErrorKey.ERROR_MODEL, "Il campo Modello è obbligatorio, massimo 100 caratteri; sono ammessi anche accenti, spazi e simboli"),
-    Map.entry(ErrorKey.ERROR_CODE_PRODUCT, "Il Codice Prodotto ammette lettere non accentate, numeri, spazi e simboli, massimo 100 caratteri; esclusi &, \", ', <, >, %, $, :, virgola, ; e ="),
-    Map.entry(ErrorKey.ERROR_CODE_PRODUCT_NOT_NULL, "Il Codice Prodotto è obbligatorio e ammette lettere non accentate, numeri, spazi e simboli, massimo 100 caratteri; esclusi &, \", ', <, >, %, $, :, virgola, ; e ="),
+    Map.entry(ErrorKey.ERROR_CODE_PRODUCT, "Il Codice Prodotto ammette lettere non accentate, numeri, spazi e simboli, massimo 100 caratteri; esclusi &, \\\", ', <, >, %, $, :, virgola, ; e ="),
+    Map.entry(ErrorKey.ERROR_CODE_PRODUCT_NOT_NULL, "Il Codice Prodotto è obbligatorio e ammette lettere non accentate, numeri, spazi e simboli, massimo 100 caratteri; esclusi &, \\\", ', <, >, %, $, :, virgola, ; e ="),
     Map.entry(ErrorKey.ERROR_COUNTRY_OF_PRODUCTION, "Paese di Produzione non è un ISO 3166 valido o non è in maiuscolo"),
     Map.entry(ErrorKey.ERROR_CATEGORY_PRODUCTS, "Il campo Categoria è obbligatorio e deve essere \"{}\""),
     Map.entry(ErrorKey.ERROR_CODE_EPREL, "Il Codice EPREL è obbligatorio e deve essere un valore numerico"),
