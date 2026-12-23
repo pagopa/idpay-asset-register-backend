@@ -88,11 +88,11 @@ public class ProductService {
     }
 
     List<Product> entities = productRepository.findByFilter(criteria, pageable);
-    Long count = productRepository.getCount(criteria);
-
-    log.info("[GET_PRODUCTS] - Found {} products matching criteria", count);
-
-    Page<Product> entitiesPage = PageableExecutionUtils.getPage(entities, pageable, () -> count);
+    Page<Product> entitiesPage = PageableExecutionUtils.getPage(
+      entities,
+      pageable,
+      () -> productRepository.getCount(criteria)
+    );
     Page<ProductDTO> result = entitiesPage.map(p -> ProductMapper.toDTO(p, role));
 
     log.info("[GET_PRODUCTS] - Returning {} products for page {} of size {}", result.getTotalElements(), result.getNumber(), result.getSize());

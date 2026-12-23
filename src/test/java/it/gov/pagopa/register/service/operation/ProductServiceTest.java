@@ -90,7 +90,6 @@ class ProductServiceTest {
     when(productRepository.getCriteria(argThat(criteria -> criteria.getStatus() == null)))
       .thenReturn(new Criteria());
     when(productRepository.findByFilter(any(Criteria.class), eq(pageable))).thenReturn(List.of());
-    when(productRepository.getCount(any(Criteria.class))).thenReturn(0L);
 
     productService.fetchProductsByFilters(
       ORG_ID, null, null, null, null, null, null, null, null, null, null,
@@ -106,6 +105,7 @@ class ProductServiceTest {
       }),
       eq(pageable)
     );
+    verify(productRepository, never()).getCount(any());
   }
 
   @Test
@@ -115,7 +115,6 @@ class ProductServiceTest {
       ProductStatus.UPLOADED.name().equals(criteria.getStatus())
     ))).thenReturn(Criteria.where(Product.Fields.status).is(ProductStatus.UPLOADED.name()));
     when(productRepository.findByFilter(any(Criteria.class), eq(pageable))).thenReturn(List.of());
-    when(productRepository.getCount(any(Criteria.class))).thenReturn(0L);
 
     productService.fetchProductsByFilters(
       ORG_ID, null, null, null, null, null, null, null, null, null, null,
@@ -128,6 +127,7 @@ class ProductServiceTest {
       )),
       eq(pageable)
     );
+    verify(productRepository, never()).getCount(any());
   }
 
   @Test
@@ -136,7 +136,6 @@ class ProductServiceTest {
 
     when(productRepository.getCriteria(any())).thenReturn(new Criteria());
     when(productRepository.findByFilter(any(), any())).thenReturn(List.of());
-    when(productRepository.getCount(any())).thenReturn(0L);
 
     ProductListDTO dto = productService.fetchProductsByFilters(
       ORG_ID, null, null, null, null,null, null, null, null, null, null, null, pageable, null
@@ -145,6 +144,80 @@ class ProductServiceTest {
     assertEquals(0, dto.getContent().size());
     assertEquals(0, dto.getTotalElements());
     assertEquals(0, dto.getTotalPages());
+    verify(productRepository, never()).getCount(any());
+  }
+
+  @Test
+  void fetchProductsByFilters_partialFirstPage_shouldSkipGetCount() {
+    Pageable pageable = PageRequest.of(0, 20);
+    Product p1 = Product.builder()
+      .organizationId(ORG_ID).status(ProductStatus.APPROVED.name())
+      .brand("B1").model("M1").category("C1")
+      .productName("C1 B1 M1").fullProductName("PO01 - C1 B1 M1")
+      .gtinCode("GTIN1").registrationDate(LocalDateTime.now())
+      .build();
+
+    when(productRepository.getCriteria(any())).thenReturn(new Criteria());
+    when(productRepository.findByFilter(any(), eq(pageable))).thenReturn(List.of(p1));
+
+    ProductListDTO dto = productService.fetchProductsByFilters(
+      ORG_ID, "init1", null, null, null, "GTIN1", null, null, null, null, null, ProductStatus.APPROVED.name(),
+      pageable, UserRole.OPERATORE.getRole()
+    );
+
+    assertEquals(1, dto.getContent().size());
+    assertEquals(1, dto.getTotalElements());
+    assertEquals(1, dto.getTotalPages());
+    verify(productRepository, never()).getCount(any());
+  }
+
+  @Test
+  void fetchProductsByFilters_partialSecondPage_shouldSkipGetCount() {
+    Pageable pageable = PageRequest.of(1, 20);
+    Product p1 = Product.builder()
+      .organizationId(ORG_ID).status(ProductStatus.APPROVED.name())
+      .brand("B1").model("M1").category("C1")
+      .productName("C1 B1 M1").fullProductName("PO01 - C1 B1 M1")
+      .gtinCode("GTIN21").registrationDate(LocalDateTime.now())
+      .build();
+
+    when(productRepository.getCriteria(any())).thenReturn(new Criteria());
+    when(productRepository.findByFilter(any(), eq(pageable))).thenReturn(List.of(p1));
+
+    ProductListDTO dto = productService.fetchProductsByFilters(
+      ORG_ID, "init1", null, null, null, null, null, null, null, null, null, null,
+      pageable, UserRole.OPERATORE.getRole()
+    );
+
+    assertEquals(1, dto.getContent().size());
+    assertEquals(21, dto.getTotalElements());
+    assertEquals(2, dto.getTotalPages());
+    verify(productRepository, never()).getCount(any());
+  }
+
+  @Test
+  void fetchProductsByFilters_fullPage_shouldInvokeGetCount() {
+    Pageable pageable = PageRequest.of(1, 1);
+    Product p1 = Product.builder()
+      .organizationId(ORG_ID).status(ProductStatus.APPROVED.name())
+      .brand("B1").model("M1").category("C1")
+      .productName("C1 B1 M1").fullProductName("PO01 - C1 B1 M1")
+      .gtinCode("GTIN2").registrationDate(LocalDateTime.now())
+      .build();
+
+    when(productRepository.getCriteria(any())).thenReturn(new Criteria());
+    when(productRepository.findByFilter(any(), eq(pageable))).thenReturn(List.of(p1));
+    when(productRepository.getCount(any())).thenReturn(5L);
+
+    ProductListDTO dto = productService.fetchProductsByFilters(
+      ORG_ID, "init1", null, null, null, null, null, null, null, null, null, null,
+      pageable, UserRole.OPERATORE.getRole()
+    );
+
+    assertEquals(1, dto.getContent().size());
+    assertEquals(5, dto.getTotalElements());
+    assertEquals(5, dto.getTotalPages());
+    verify(productRepository).getCount(any());
   }
 
   @Test
