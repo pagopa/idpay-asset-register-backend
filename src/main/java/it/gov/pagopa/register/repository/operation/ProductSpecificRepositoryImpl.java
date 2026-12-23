@@ -7,6 +7,7 @@ import it.gov.pagopa.register.enums.ProductStatus;
 import it.gov.pagopa.register.enums.UserRole;
 import it.gov.pagopa.register.model.operation.Product;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -40,11 +41,19 @@ public class ProductSpecificRepositoryImpl implements ProductSpecificRepository 
         .map(this::toDbField)
         .anyMatch(AggregationConstants.CASE_INSENSITIVE_FIELDS::contains);
 
-      Aggregation agg = hasCiSort
-        ? buildCaseInsensitiveSortAggregation(criteria, pageable)
-        : buildGenericSortAggregation(criteria, pageable);
+      if (hasCiSort) {
+        return aggregateResults(buildCaseInsensitiveSortAggregation(criteria, pageable));
+      }
 
-      return aggregateResults(agg);
+      Sort mappedSort = Sort.by(
+        pageable.getSort().stream()
+          .map(order -> new Sort.Order(order.getDirection(), toDbField(order.getProperty())))
+          .toList()
+      );
+      Pageable mappedPageable = pageable.isPaged()
+        ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), mappedSort)
+        : Pageable.unpaged(mappedSort);
+      return mongoTemplate.find(Query.query(criteria).with(mappedPageable), Product.class);
     }
 
     return mongoTemplate.find(Query.query(criteria).with(pageable), Product.class);
@@ -218,8 +227,8 @@ public class ProductSpecificRepositoryImpl implements ProductSpecificRepository 
     Sort.Direction direction = getSortDirection(pageable, FIELD_ENERGY_CLASS);
 
     return Aggregation.newAggregation(
-      addEnergyRankField(),
       Aggregation.match(criteria),
+      addEnergyRankField(),
       Aggregation.sort(Sort.by(direction, "energyRank")),
       Aggregation.skip(pageable.getOffset()),
       Aggregation.limit(pageable.getPageSize())
@@ -255,8 +264,8 @@ public class ProductSpecificRepositoryImpl implements ProductSpecificRepository 
     }
 
     return Aggregation.newAggregation(
-      addCategoryTranslationField(),
       Aggregation.match(criteria),
+      addCategoryTranslationField(),
       Aggregation.sort(Sort.by(orders)),
       Aggregation.skip(pageable.getOffset()),
       Aggregation.limit(pageable.getPageSize())
@@ -413,26 +422,6 @@ public class ProductSpecificRepositoryImpl implements ProductSpecificRepository 
       return "_id";
     }
     return prop;
-  }
-
-  private Aggregation buildGenericSortAggregation(Criteria criteria, Pageable pageable) {
-    List<AggregationOperation> ops = new ArrayList<>();
-    ops.add(Aggregation.match(criteria));
-
-    List<Sort.Order> sortOrders = new ArrayList<>();
-    for (Sort.Order o : pageable.getSort()) {
-      sortOrders.add(new Sort.Order(o.getDirection(), toDbField(o.getProperty())));
-    }
-    if (sortOrders.isEmpty()) {
-      sortOrders.add(Sort.Order.asc("_id"));
-    }
-    ops.add(Aggregation.sort(Sort.by(sortOrders)));
-
-    ops.add(Aggregation.skip(pageable.getOffset()));
-    ops.add(Aggregation.limit(pageable.getPageSize()));
-    ops.add(Aggregation.project(Product.class));
-
-    return Aggregation.newAggregation(ops);
   }
 
 

@@ -205,36 +205,25 @@ class ProductFileSpecificRepositoryTest {
   }
 
   @Test
-  void testFindByFilter_SortByOtherField_shouldUseAggregationGenericSort() {
+  void testFindByFilter_SortByOtherField_shouldUseFindWithMappedSort() {
     Criteria criteria = Criteria.where("organizationId").is("org1");
     Pageable pageable = PageRequest.of(0, 10, Sort.by("registrationDate").ascending());
 
-    AggregationResults<Product> empty = new AggregationResults<>(List.of(), new org.bson.Document());
-    when(mongoTemplate.aggregate(any(Aggregation.class), eq("product"), eq(Product.class)))
-      .thenReturn(empty);
+    when(mongoTemplate.find(any(Query.class), eq(Product.class)))
+      .thenReturn(List.of());
 
     productSpecificRepository.findByFilter(criteria, pageable);
 
-    verify(mongoTemplate, never()).find(any(Query.class), eq(Product.class));
+    verify(mongoTemplate, never()).aggregate(any(Aggregation.class), anyString(), eq(Product.class));
 
-    ArgumentCaptor<Aggregation> aggCaptor = ArgumentCaptor.forClass(Aggregation.class);
-    verify(mongoTemplate).aggregate(aggCaptor.capture(), eq("product"), eq(Product.class));
+    ArgumentCaptor<Query> queryCaptor = ArgumentCaptor.forClass(Query.class);
+    verify(mongoTemplate).find(queryCaptor.capture(), eq(Product.class));
 
-    String pipeline = aggCaptor.getValue().toString();
-
-    int iMatch = pipeline.indexOf("$match");
-    int iSort  = pipeline.indexOf("$sort");
-    int iSkip  = pipeline.indexOf("$skip");
-    int iLimit = pipeline.indexOf("$limit");
-
-    assertTrue(iMatch >= 0, "manca $match");
-    assertTrue(iSort > iMatch, "manca/ordine errato di $sort");
-    assertTrue(iSkip > iSort, "manca/ordine errato di $skip");
-    assertTrue(iLimit > iSkip, "manca/ordine errato di $limit");
-
-    assertTrue(pipeline.contains("\"registrationDate\""), "il sort non è su registrationDate");
-    assertTrue(pipeline.contains("\"registrationDate\" : 1") || pipeline.toLowerCase().contains("asc"),
-      "il sort non è ascendente");
+    Query used = queryCaptor.getValue();
+    assertEquals(criteria.getCriteriaObject(), used.getQueryObject());
+    assertEquals(10, used.getLimit());
+    assertEquals(0, used.getSkip());
+    assertEquals(1, used.getSortObject().get("registrationDate"));
   }
 
 
