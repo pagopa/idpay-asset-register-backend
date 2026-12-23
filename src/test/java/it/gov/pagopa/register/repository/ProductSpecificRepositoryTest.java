@@ -135,30 +135,24 @@ class ProductSpecificRepositoryTest {
   // findByFilter - SORT generico (non CI) per registrationDate => aggregation con sort/skip/limit
   // ============================================================
   @Test
-  void testFindByFilter_genericSort_shouldAggregateAndSortBeforePaginate() {
+  void testFindByFilter_genericSort_shouldUseFindWithMappedSort() {
     Criteria criteria = Criteria.where("organizationId").is("org1");
     Pageable pageable = PageRequest.of(1, 20, Sort.by(Sort.Order.desc("registrationDate"))); // non CI
 
-    AggregationResults<Product> empty = new AggregationResults<>(List.of(), new Document());
-    when(mongoTemplate.aggregate(any(Aggregation.class), eq("product"), eq(Product.class)))
-      .thenReturn(empty);
+    when(mongoTemplate.find(any(Query.class), eq(Product.class)))
+      .thenReturn(List.of());
 
     repository.findByFilter(criteria, pageable);
 
-    ArgumentCaptor<Aggregation> aggCaptor = ArgumentCaptor.forClass(Aggregation.class);
-    verify(mongoTemplate).aggregate(aggCaptor.capture(), eq("product"), eq(Product.class));
-    verify(mongoTemplate, never()).find(any(Query.class), eq(Product.class));
+    ArgumentCaptor<Query> qCaptor = ArgumentCaptor.forClass(Query.class);
+    verify(mongoTemplate).find(qCaptor.capture(), eq(Product.class));
+    verify(mongoTemplate, never()).aggregate(any(Aggregation.class), anyString(), eq(Product.class));
 
-    String pipeline = aggCaptor.getValue().toString();
-
-    // Ordine corretto: $match -> $sort -> $skip -> $limit
-    int iMatch = pipeline.indexOf("$match");
-    int iSort  = pipeline.indexOf("$sort");
-    int iSkip  = pipeline.indexOf("$skip");
-    int iLimit = pipeline.indexOf("$limit");
-
-    assertTrue(iMatch >= 0 && iSort > iMatch && iSkip > iSort && iLimit > iSkip);
-    assertTrue(pipeline.contains("\"registrationDate\""));
+    Query used = qCaptor.getValue();
+    assertEquals(criteria.getCriteriaObject(), used.getQueryObject());
+    assertEquals(20, used.getLimit());
+    assertEquals(20, used.getSkip());
+    assertEquals(-1, used.getSortObject().get("registrationDate"));
   }
 
   // ============================================================
@@ -183,6 +177,9 @@ class ProductSpecificRepositoryTest {
 
     assertTrue(pipelineString.contains("categoryIt"));
     assertTrue(pipelineString.contains("productFileId"));
+    int iMatch = pipelineString.indexOf("$match");
+    int iAddFields = pipelineString.indexOf("$addFields");
+    assertTrue(iMatch >= 0 && iAddFields > iMatch);
   }
 
   // ============================================================
@@ -208,6 +205,9 @@ class ProductSpecificRepositoryTest {
     assertTrue(pipeline.contains("\"energyRank\""));
     assertTrue(pipeline.contains("$skip"));
     assertTrue(pipeline.contains("$limit"));
+    int iMatch = pipeline.indexOf("$match");
+    int iAddFields = pipeline.indexOf("$addFields");
+    assertTrue(iMatch >= 0 && iAddFields > iMatch);
   }
 
   // ======================
